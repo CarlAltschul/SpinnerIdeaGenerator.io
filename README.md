@@ -1,0 +1,1 @@
+# SpinnerIdeaGenerator.io
