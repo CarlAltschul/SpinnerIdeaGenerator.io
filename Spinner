@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body {
+      background-color: #00295c;
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: white;
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+    }
+
+    .modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background-color: #00295c;
+      padding: 2rem;
+      border-radius: 0.5rem;
+      border: 2px solid #ffe800;
+      width: 90%;
+      max-width: 500px;
+      z-index: 1001;
+    }
+
+    .modal-title {
+      color: white;
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    .modal-content {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .input-group label {
+      color: white;
+      font-size: 1rem;
+    }
+
+    .input-group input {
+      padding: 0.5rem;
+      border-radius: 0.25rem;
+      border: 1px solid #a3bddb;
+      background-color: white;
+      font-size: 1rem;
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .modal-button {
+      padding: 0.5rem 1rem;
+      border-radius: 0.375rem;
+      font-size: 1rem;
+      cursor: pointer;
+      border: none;
+    }
+
+    .modal-button.cancel {
+      background-color: #9ca3af;
+      color: white;
+    }
+
+    .modal-button.save {
+      background-color: #ffe800;
+      color: #00295c;
+      font-weight: bold;
+    }
+
+    /* Selection Page Styles */
+    .selection-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .title {
+      font-size: 2rem;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      max-width: 800px;
+      margin-bottom: 2rem;
+    }
+
+    .category-button {
+      padding: 1rem;
+      font-size: 1.1rem;
+      background-color: #a3bddb;
+      color: #00295c;
+      border: 2px solid #ffe800;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .category-button:hover {
+      background-color: #ffe800;
+      transform: translateY(-2px);
+    }
+
+    .category-button.selected {
+      background-color: #ffe800;
+      font-weight: bold;
+    }
+
+    .generate-button {
+      padding: 1rem 3rem;
+      font-size: 1.5rem;
+      background-color: #9ca3af;
+      color: #00295c;
+      border: none;
+      border-radius: 0.375rem;
+      cursor: not-allowed;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    .generate-button.enabled {
+      background-color: #ffe800;
+      cursor: pointer;
+    }
+
+    .generate-button.enabled:hover {
+      transform: translateY(-2px);
+    }
+
+    .selection-info {
+      margin-bottom: 2rem;
+      text-align: center;
+      font-size: 1.2rem;
+    }
+
+    /* Spinner Page Styles */
+    .spinner-page {
+      display: none;
+    }
+
+    .spinners-wrapper {
+      display: flex;
+      justify-content: center;
+      gap: 4rem;
+      flex-wrap: wrap;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+      padding: 2rem;
+    }
+
+    .spinner-container {
+      position: relative;
+      width: 384px;
+      height: 384px;
+      border: 4px solid #ffe800;
+      border-radius: 50%;
+      background-color: #a3bddb;
+    }
+
+    .spinner {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      transition: none;
+    }
+
+    .spinning {
+      transition: transform 6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .spinner text {
+      font-family: system-ui, -apple-system, sans-serif;
+      text-transform: capitalize;
+    }
+
+    .center-dot {
+      fill: #ffe800;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 36px;
+      height: 48px;
+      background-color: #ffe800;
+      clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
+    }
+
+    .central-controls {
+      display: flex;
+      justify-content: center;
+      margin-top: 2rem;
+      gap: 1rem;
+    }
+
+    .spin-button {
+      padding: 1rem 3rem;
+      font-size: 1.5rem;
+      background-color: #ffe800;
+      color: #00295c;
+      border: none;
+      border-radius: 0.375rem;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .spin-button:disabled {
+      background-color: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .result-card {
+      padding: 1rem;
+      min-width: 200px;
+      text-align: center;
+      border: 1px solid #e5e7eb;
+      border-radius: 0.5rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      background-color: white;
+    }
+
+    .result-text {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin: 0;
+      text-transform: capitalize;
+      color: #00295c;
+    }
+  </style>
+</head>
+<body>
+  <!-- Selection Page -->
+  <div id="selectionPage" class="selection-page">
+    <h1 class="title">Select Three Categories for Your Spinner</h1>
+    
+    <p class="selection-info">Selected: <span id="selectionCount">0</span>/3</p>
+    
+    <div class="category-grid">
+      <button class="category-button" data-category="Basic Shapes">Basic Shapes</button>
+      <button class="category-button" data-category="Organic Shapes">Organic Shapes</button>
+      <button class="category-button" data-category="Design Styles">Design Styles</button>
+      <button class="category-button" data-category="Themes">Themes</button>
+      <button class="category-button" data-category="Animals">Animals</button>
+      <button class="category-button" data-category="Birds">Birds</button>
+      <button class="category-button" data-category="Things">Things</button>
+      <button class="category-button" id="createCategoryButton">Create a Category</button>
+    </div>
+
+    <button id="generateButton" class="generate-button">Generate Spinners</button>
+
+    <!-- Modal for creating new category -->
+    <div id="categoryModal" class="modal-overlay">
+      <div class="modal">
+        <h2 class="modal-title">Create New Category</h2>
+        <div class="modal-content">
+          <div class="input-group">
+            <label for="categoryName">Category Name:</label>
+            <input type="text" id="categoryName" placeholder="Enter category name">
+          </div>
+          
+          <div class="input-group">
+            <label>Segment Labels:</label>
+            <input type="text" class="segment-input" placeholder="Segment 1">
+            <input type="text" class="segment-input" placeholder="Segment 2">
+            <input type="text" class="segment-input" placeholder="Segment 3">
+            <input type="text" class="segment-input" placeholder="Segment 4">
+            <input type="text" class="segment-input" placeholder="Segment 5">
+            <input type="text" class="segment-input" placeholder="Segment 6">
+            <input type="text" class="segment-input" placeholder="Segment 7">
+            <input type="text" class="segment-input" placeholder="Segment 8">
+          </div>
+        </div>
+        <div class="modal-buttons">
+          <button class="modal-button cancel" id="cancelButton">Cancel</button>
+          <button class="modal-button save" id="saveButton">Save Category</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spinner Page -->
+  <div id="spinnerPage" class="spinner-page">
+    <div class="spinners-wrapper">
+      <div class="container">
+        <div class="spinner-container">
+          <svg class="spinner" viewBox="-100 -100 200 200">
+            <circle class="center-dot" r="5"/>
+          </svg>
+          <div class="pointer"></div>
+        </div>
+        <div class="result-card">
+          <p class="result-text">Spinner 1</p>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="spinner-container">
+          <svg class="spinner" viewBox="-100 -100 200 200">
+            <circle class="center-dot" r="5"/>
+          </svg>
+          <div class="pointer"></div>
+        </div>
+        <div class="result-card">
+          <p class="result-text">Spinner 2</p>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="spinner-container">
+          <svg class="spinner" viewBox="-100 -100 200 200">
+            <circle class="center-dot" r="5"/>
+          </svg>
+          <div class="pointer"></div>
+        </div>
+        <div class="result-card">
+          <p class="result-text">Spinner 3</p>
+        </div>
+      </div>
+    </div>
+    
+    <div class="central-controls">
+      <button id="spinAll" class="spin-button">Spin All</button>
+      <button id="backButton" class="spin-button">Back to Selection</button>
+    </div>
+  </div>
+
+  <script>
+    // CSV Data - hardcoded based on the CSV structure
+    const csvData = [
+      { "Basic Shapes": "Triangle", "Organic Shapes": "Leaf", "Design Styles": "Art Nouveau", "Themes": "Fairies", "Animals": "Horse", "Birds": "Chicken", "Things": "Car" },
+      { "Basic Shapes": "Square", "Organic Shapes": "Wave", "Design Styles": "Art Deco", "Themes": "Space", "Animals": "Lion", "Birds": "Eagle", "Things": "Book" },
+      { "Basic Shapes": "Circle", "Organic Shapes": "Cloud", "Design Styles": "Minimalist", "Themes": "Ocean", "Animals": "Elephant", "Birds": "Owl", "Things": "Phone" },
+      { "Basic Shapes": "Star", "Organic Shapes": "Flame", "Design Styles": "Baroque", "Themes": "Forest", "Animals": "Tiger", "Birds": "Peacock", "Things": "Watch" },
+      { "Basic Shapes": "Heart", "Organic Shapes": "Spiral", "Design Styles": "Gothic", "Themes": "Desert", "Animals": "Bear", "Birds": "Swan", "Things": "Chair" },
+      { "Basic Shapes": "Diamond", "Organic Shapes": "Drop", "Design Styles": "Modern", "Themes": "Mountain", "Animals": "Wolf", "Birds": "Parrot", "Things": "Lamp" },
+      { "Basic Shapes": "Hexagon", "Organic Shapes": "Petal", "Design Styles": "Industrial", "Themes": "City", "Animals": "Fox", "Birds": "Penguin", "Things": "Clock" },
+      { "Basic Shapes": "Octagon", "Organic Shapes": "Swirl", "Design Styles": "Retro", "Themes": "Garden", "Animals": "Deer", "Birds": "Dove", "Things": "Table" }
+    ];
+
+    // Modal functionality
+    const createCategoryButton = document.getElementById('createCategoryButton');
+    const categoryModal = document.getElementById('categoryModal');
+    const cancelButton = document.getElementById('cancelButton');
+    const saveButton = document.getElementById('saveButton');
+    const categoryNameInput = document.getElementById('categoryName');
+    const segmentInputs = document.querySelectorAll('.segment-input');
+
+    createCategoryButton.addEventListener('click', () => {
+      categoryModal.style.display = 'block';
+    });
+
+    cancelButton.addEventListener('click', () => {
+      categoryModal.style.display = 'none';
+      // Clear inputs
+      categoryNameInput.value = '';
+      segmentInputs.forEach(input => input.value = '');
+    });
+
+    saveButton.addEventListener('click', () => {
+      const categoryName = categoryNameInput.value.trim();
+      const segments = Array.from(segmentInputs).map(input => input.value.trim());
+
+      // Validation
+      if (!categoryName) {
+        alert('Please enter a category name');
+        return;
+      }
+
+      if (segments.some(segment => !segment)) {
+        alert('Please fill in all segment labels');
+        return;
+      }
+
+      // Create new category button
+      const newCategory = document.createElement('button');
+      newCategory.className = 'category-button';
+      newCategory.dataset.category = categoryName;
+      newCategory.textContent = categoryName;
+
+      // Add the new category data to csvData
+      const newCategoryData = {};
+      csvData.forEach((row, index) => {
+        row[categoryName] = segments[index];
+      });
+
+      // Insert new button before the "Create a Category" button
+      createCategoryButton.parentNode.insertBefore(newCategory, createCategoryButton);
+
+      // Add click event listener to new button
+      newCategory.addEventListener('click', function() {
+        if (this.classList.contains('selected')) {
+          this.classList.remove('selected');
+          selectedCategories.delete(this.dataset.category);
+        } else if (selectedCategories.size < 3) {
+          this.classList.add('selected');
+          selectedCategories.add(this.dataset.category);
+        }
+
+        selectionCountSpan.textContent = selectedCategories.size;
+        
+        if (selectedCategories.size === 3) {
+          generateButton.classList.add('enabled');
+        } else {
+          generateButton.classList.remove('enabled');
+        }
+      });
+
+      // Close modal and clear inputs
+      categoryModal.style.display = 'none';
+      categoryNameInput.value = '';
+      segmentInputs.forEach(input => input.value = '');
+    });
+
+    // Close modal if clicking outside
+    categoryModal.addEventListener('click', (e) => {
+      if (e.target === categoryModal) {
+        categoryModal.style.display = 'none';
+        categoryNameInput.value = '';
+        segmentInputs.forEach(input => input.value = '');
+      }
+    });
+
+    // Selection page logic
+    const categoryButtons = document.querySelectorAll('.category-button');
+    const generateButton = document.getElementById('generateButton');
+    const selectionCountSpan = document.getElementById('selectionCount');
+    const selectionPage = document.getElementById('selectionPage');
+    const spinnerPage = document.getElementById('spinnerPage');
+    let selectedCategories = new Set();
+
+    // Define category button click handler
+    const categoryButtonClickHandler = function() {
+      if (this.id === 'createCategoryButton') return;
+      
+      if (this.classList.contains('selected')) {
+        this.classList.remove('selected');
+        selectedCategories.delete(this.dataset.category);
+      } else if (selectedCategories.size < 3) {
+        this.classList.add('selected');
+        selectedCategories.add(this.dataset.category);
+      }
+
+      selectionCountSpan.textContent = selectedCategories.size;
+      
+      if (selectedCategories.size === 3) {
+        generateButton.classList.add('enabled');
+      } else {
+        generateButton.classList.remove('enabled');
+      }
+    };
+
+    categoryButtons.forEach(button => {
+      if (button.id !== 'createCategoryButton') {
+        button.addEventListener('click', categoryButtonClickHandler);
+      }
+    });
+
+    generateButton.addEventListener('click', () => {
+      if (selectedCategories.size === 3) {
+        // Hide selection page and show spinner page
+        selectionPage.style.display = 'none';
+        spinnerPage.style.display = 'block';
+        
+        // Initialize spinners with selected categories
+        const selectedCategoriesArray = Array.from(selectedCategories);
+        spinners = Array.from(document.querySelectorAll('.container')).map((container, index) => 
+          new SpinnerGame(container, selectedCategoriesArray[index])
+        );
+      }
+    });
+
+    // Back button logic
+    document.getElementById('backButton').addEventListener('click', () => {
+      selectionPage.style.display = 'flex';
+      spinnerPage.style.display = 'none';
+    });
+
+    // Spinner game class
+    class SpinnerGame {
+      constructor(container, category) {
+        this.rotation = 0;
+        this.isSpinning = false;
+        this.spinner = container.querySelector('.spinner');
+        this.resultText = container.querySelector('.result-text');
+        this.category = category;
+        this.shapes = this.getShapesForCategory(category);
+        this.resultText.textContent = category;
+        this.initializeShapes();
+      }
+
+      getShapesForCategory(category) {
+        if (!csvData) {
+          console.error('CSV data not loaded');
+          return this.getDefaultShapes();
+        }
+
+        // Get the items for this category from CSV data
+        const items = csvData.map(row => ({
+          name: row[category],
+          // Generate a simple shape based on the item's name
+          path: this.getSimpleShapePath(row[category])
+        }));
+
+        return items;
+      }
+
+      getSimpleShapePath(name) {
+        // Basic Shapes
+        if (name === "Triangle") return 'M 0 -20 L 17.32 10 L -17.32 10 Z';
+        if (name === "Square") return 'M -15 -15 H 15 V 15 H -15 Z';
+        if (name === "Circle") return 'M -20 0 A 20 20 0 1 0 20 0 A 20 20 0 1 0 -20 0';
+        if (name === "Star") return 'M 0 -20 L 5.88 -6.18 L 20 -6.18 L 8.82 3.82 L 14.14 17.64 L 0 7.64 L -14.14 17.64 L -8.82 3.82 L -20 -6.18 L -5.88 -6.18 Z';
+        if (name === "Heart") return 'M 0 10 C -20 -10 -10 -20 0 -15 C 10 -20 20 -10 0 10';
+        if (name === "Diamond") return 'M 0 -20 L 15 0 L 0 20 L -15 0 Z';
+        if (name === "Hexagon") return 'M 10 -17.32 L 20 0 L 10 17.32 L -10 17.32 L -20 0 L -10 -17.32 Z';
+        if (name === "Octagon") return 'M 8.28 -20 L 20 -8.28 L 20 8.28 L 8.28 20 L -8.28 20 L -20 8.28 L -20 -8.28 L -8.28 -20 Z';
+
+        // Default shape for custom categories
+        return 'M -15 -15 H 15 V 15 H -15 Z';
+      }
+
+      getDefaultShapes() {
+        // Default shapes in case the CSV isn't loaded
+        const defaultShapes = [
+          { name: 'item1', path: 'M -20 0 A 20 20 0 1 0 20 0 A 20 20 0 1 0 -20 0' },
+          { name: 'item2', path: 'M -15 -15 H 15 V 15 H -15 Z' },
+          { name: 'item3', path: 'M 0 -20 L 17.32 10 L -17.32 10 Z' },
+          { name: 'item4', path: 'M 0 -20 L 19.02 -6.18 L 11.76 16.18 L -11.76 16.18 L -19.02 -6.18 Z' },
+          { name: 'item5', path: 'M 10 -17.32 L 20 0 L 10 17.32 L -10 17.32 L -20 0 L -10 -17.32 Z' },
+          { name: 'item6', path: 'M 0 -20 C -20 -10 -10 20 0 20 C 10 20 20 -10 0 -20' },
+          { name: 'item7', path: 'M -20 0 C -10 -10 10 10 20 0 C 10 -10 -10 10 -20 0' },
+          { name: 'item8', path: 'M 0 -20 L 5.88 -6.18 L 20 -6.18 L 8.82 3.82 L 14.14 17.64 L 0 7.64 L -14.14 17.64 L -8.82 3.82 L -20 -6.18 L -5.88 -6.18 Z' }
+        ];
+        
+        return defaultShapes;
+      }
+
+      initializeShapes() {
+        const svg = this.spinner;
+        
+        // First create pie segments
+        this.shapes.forEach((shape, index) => {
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          
+          // Offset the starting angle by -88 degrees
+          const startAngle = (index * 45) - 22.5 - 88; // 45 degrees per segment, centered, minus 88 degree offset
+          const endAngle = startAngle + 45;
+          
+          // Create pie segment path
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          const rad = 90; // Radius for the segments
+          
+          // Calculate points for the pie segment
+          const x1 = rad * Math.cos(startAngle * Math.PI / 180);
+          const y1 = rad * Math.sin(startAngle * Math.PI / 180);
+          const x2 = rad * Math.cos(endAngle * Math.PI / 180);
+          const y2 = rad * Math.sin(endAngle * Math.PI / 180);
+          
+          // Create path for the segment
+          const pathData = `M 0 0 L ${x1} ${y1} A ${rad} ${rad} 0 0 1 ${x2} ${y2} Z`;
+          path.setAttribute('d', pathData);
+          path.setAttribute('fill', `hsl(${index * 45}, 70%, 60%)`);
+          
+          g.appendChild(path);
+          
+          // Add text
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          const textAngle = (startAngle + endAngle) / 2;
+          const textRadius = rad * 0.7; // Position text at 70% of the radius
+          const textX = textRadius * Math.cos(textAngle * Math.PI / 180);
+          const textY = textRadius * Math.sin(textAngle * Math.PI / 180);
+          
+          text.setAttribute('x', textX);
+          text.setAttribute('y', textY);
+          text.setAttribute('text-anchor', 'middle');
+          text.setAttribute('dominant-baseline', 'middle');
+          text.setAttribute('fill', 'white');
+          text.setAttribute('font-size', '12');
+          // Rotate text to point outward from center
+          text.setAttribute('transform', `rotate(${textAngle}, ${textX}, ${textY})`);
+          text.textContent = shape.name;
+          
+          g.appendChild(text);
+          svg.appendChild(g);
+        });
+      }
+
+      spin() {
+        if (!this.isSpinning) {
+          this.isSpinning = true;
+          
+          const spins = 5 + Math.random() * 5;
+          const finalRotation = this.rotation + (spins * 360) + Math.random() * 360;
+          
+          this.spinner.style.transition = 'none';
+          this.spinner.style.transform = `rotate(${this.rotation}deg)`;
+          
+          this.spinner.offsetHeight;
+          
+          this.spinner.style.transition = 'transform 6s cubic-bezier(0.4, 0, 0.2, 1)';
+          this.spinner.style.transform = `rotate(${finalRotation}deg)`;
+          
+          return new Promise((resolve) => {
+            setTimeout(() => {
+              this.isSpinning = false;
+              this.rotation = finalRotation;
+              
+              const sectorSize = 360 / 8;
+              const normalizedRotation = (360 - (this.rotation % 360) + sectorSize / 2) % 360;
+              const selectedIndex = Math.floor(normalizedRotation / sectorSize) % 8;
+              this.resultText.textContent = `${this.category}: ${this.shapes[selectedIndex].name}`;
+              resolve();
+            }, 6000);
+          });
+        }
+        return Promise.resolve();
+      }
+    }
+
+    // Initialize spinners array (will be populated when Generate is clicked)
+    let spinners = [];
+
+    // Setup central spin button
+    const spinButton = document.getElementById('spinAll');
+    spinButton.addEventListener('click', async () => {
+      if (!spinners.some(s => s.isSpinning)) {
+        spinButton.disabled = true;
+        await Promise.all(spinners.map(spinner => spinner.spin()));
+        spinButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
